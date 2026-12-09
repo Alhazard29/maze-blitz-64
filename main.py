@@ -139,6 +139,8 @@ def solve_one(rows, r, c):
 
 def solve(data):
     toks = data.split()
+    if not toks:
+        return ""
     t = int(toks[0])
     out = []
     k = 1
@@ -152,18 +154,23 @@ def solve(data):
 
 
 def main():
+    # The harness mounts the input/output trees at /input and /output in its
+    # container and names them in MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR; on
+    # the process driver those variables hold the host directories instead.
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     in_path = None
     out_path = None
     try:
-        names = os.listdir("/input")
+        names = os.listdir(in_dir)
         ins = [n for n in names if n.endswith(".in")]
         if ins:
-            in_path = "/input/" + ins[0]
-            out_path = "/output/" + ins[0][:-3] + ".out"
+            in_path = in_dir + "/" + ins[0]
+            out_path = out_dir + "/" + ins[0][:-3] + ".out"
     except OSError:
         pass
     if in_path is not None:
-        os.makedirs("/output", exist_ok=True)
+        os.makedirs(out_dir, exist_ok=True)
         with open(in_path, "rb") as f:
             data = f.read()
         res = solve(data)
